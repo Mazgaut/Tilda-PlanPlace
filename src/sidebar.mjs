@@ -110,6 +110,7 @@ export const sidebar = [
     label: 'Работа на сцене и экспорт',
     items: [
       { label: 'Интерфейс сцены', slug: 'interfeys-sceny' },
+      { label: 'Офлайн-режим: очередь отправки', slug: 'ochered-otpravki-v-offline-rezhime' },
       { label: 'Горячие клавиши и мышь на сцене', slug: 'goryachie-klavishi-scena' },
       { label: 'Разрезы цоколей на сцене', slug: 'razrezy-cokoley-na-scene' },
       { label: 'Настройка меню планировщика', slug: 'nastroyka-menyu-planirovschika' },
@@ -117,6 +118,7 @@ export const sidebar = [
       { label: 'Спецификация и отправка на расчёт', slug: 'specifikaciya-i-otpravka-na-raschet' },
       { label: 'Экспорт в производство', slug: 'eksport-v-proizvodstvo' },
       { label: 'Рендеринг: визуализация ИИ', slug: 'rendering-vizualizaciya-ii' },
+      { label: 'Галерея рендеров', slug: 'galereya-renderov' },
     ],
   },
   {
