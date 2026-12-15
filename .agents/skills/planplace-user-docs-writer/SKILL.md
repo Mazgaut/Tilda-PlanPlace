@@ -1,6 +1,6 @@
 ---
 name: planplace-user-docs-writer
-description: Create, update, and audit Russian-language end-user help articles for PlanPlace using validated UI hints, current core_2 code, and the UI. Use for documentation work in the Tilda-PlanPlace repository; do not modify the PlanPlace application code or publish changes unless explicitly requested.
+description: Create, update, and audit Russian-language PlanPlace help and release notes. Verify core_2 against PlanPlace/MAIN master. Use MCP Tilda for the website changelog when publication is requested. Keep application code read-only.
 ---
 
 # Писатель инструкций для пользователей PlanPlace
@@ -12,15 +12,15 @@ description: Create, update, and audit Russian-language end-user help articles f
 ## Границы работы
 
 - Редактируй локальный репозиторий справки `Tilda-PlanPlace`, прежде всего `<корень Tilda-PlanPlace>\src\content\docs`. На одном из устройств он расположен в `D:\Documents\Claude\Tilda-PlanPlace`; на другом путь может отличаться. Определи корень по `README.md`, `src\content\docs` и Git-репозиторию.
-- Найди локальный репозиторий `kit` на текущем устройстве и используй его только для исследования актуального PlanPlace core_2. Подтверждённое расположение на одном компьютере: `D:\Documents\PP_Source_Code\kit`; на другом путь может отличаться. Определи корень по Git-репозиторию и наличию `common_assets\hints`. Никогда не изменяй код, конфигурацию или данные этого репозитория.
+- Для исследования kit получи свежую ветку `master` из `https://git.planplace.ru/PlanPlace/MAIN.git` по [инструкции проверки источника](references/research-and-verification.md). Сверь SHA с сервером. Сохрани рабочую копию разработчика, её настройки и данные без изменений.
 - Авторитетный источник содержания подсказок — `<корень kit>\common_assets\hints`, изображения — `<корень kit>\common_assets\hints\images`. Тексты HTML-подсказок и изображения рекомендуются для наполнения справочных статей. Подсказки публикует и проверяет специалист, непосредственно знакомый с функциями и их применением; в объяснении назначения и практического использования они приоритетнее существующих статей и выводов только по коду.
-- Проверяй поведение по основной ветке исходного кода. Если рабочая копия находится на другой ветке, исследуй `master` или `origin/master` через команды чтения Git, не переключая ветку и не затрагивая незакоммиченные изменения.
+- Проверяй поведение и подсказки в одном подтверждённом снимке `master`. Ветка по умолчанию `preprod` может содержать ещё не выпущенные изменения.
 - Обращайся к core_1 только для материалов, где пользователь прямо просит сравнение версий или описывает переход с 1.0 на 2.0.
 - Оставляй изменения справки локальными. Создавай коммит и запускай публикацию только по отдельной прямой команде пользователя.
 
 ## Перед редактированием
 
-1. Прочитай `README.md` репозитория справки и [правила оформления](references/article-format.md).
+1. Получи актуальную основную ветку справки с GitHub. Прочитай `README.md`, проектный `SKILL.md` и [правила оформления](references/article-format.md) из неё. Для обновления за период и работы с changelog используй [порядок подготовки выпуска и публикации через MCP Tilda](references/changelog.md).
 2. Прочитай целевую статью, связанные подробные статьи и соответствующую часть `src/sidebar.mjs`.
 3. Найди относящиеся к теме подсказки в `common_assets\hints`, затем проверь факты по [правилам исследования PlanPlace](references/research-and-verification.md).
 4. Если задача связана с недавно реализованной функцией, прочитай [внутренние материалы разработчиков](references/developer-materials.md) и используй только разрешённые там сведения.
@@ -48,4 +48,4 @@ description: Create, update, and audit Russian-language end-user help articles f
 3. Запусти полную сборку `npm run build`.
 4. Для содержательно изменённых страниц проверь дату, метаданные и JSON-LD по [правилам оформления](references/article-format.md).
 5. Не считай работу завершённой при упавшей сборке. Исправь проблему или явно сообщи о блокере.
-6. В итоговом сообщении перечисли изменённые и новые статьи, существенные проверки и всё, что не удалось подтвердить.
+6. При публикации журнала на сайте используй [MCP Tilda](references/changelog.md) и проверь публичную страницу. В отчёте перечисли изменённые статьи, проверки и всё, что не удалось подтвердить.
