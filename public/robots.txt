@@ -33,5 +33,5 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-# Карта сайта (поменяйте домен, если подключите help.planplace.online)
-Sitemap: https://mazgaut.github.io/Tilda-PlanPlace/sitemap-index.xml
+# Каноническая карта сайта справочного центра
+Sitemap: https://help.planplace.online/sitemap-index.xml

@@ -1,78 +1,40 @@
 ---
-/**
- * Структурированные данные Schema.org (JSON-LD) для каждой страницы.
- *
- * Помогает поисковикам (rich results) и ИИ-роботам понимать тип и структуру
- * контента. Граф включает:
- *   • Organization / WebSite — издатель и сайт (на всех страницах);
- *   • TechArticle — для статей справки;
- *   • BreadcrumbList — хлебные крошки Главная → Раздел → Статья.
- *
- * Подключается из переопределённого Head.astro, поэтому попадает на все страницы.
- */
 import { sidebar } from '../sidebar.mjs';
-
 const route = Astro.locals.starlightRoute;
 const entry = route?.entry;
 const data = entry?.data ?? {};
 const slug = entry?.slug ?? '';
 const isHome = slug === '' || slug === 'index';
-
-const site = Astro.site ?? new URL('https://mazgaut.github.io/Tilda-PlanPlace/');
-const homeUrl = new URL(import.meta.env.BASE_URL, site).href;
-const canonical = new URL(Astro.url.pathname, site).href;
+const homeUrl = 'https://help.planplace.online/';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = base && Astro.url.pathname.startsWith(base + '/') ? Astro.url.pathname.slice(base.length) : Astro.url.pathname;
+const canonical = new URL(path, homeUrl).href;
 const lang = route?.lang ?? 'ru';
-const published = '2026-06-01T00:00:00Z';      // стабильная дата публикации
-// Берём редакционную дату из front matter (`lastUpdated`). Нельзя подставлять
-// время сборки: иначе поисковики будут видеть ложное «обновление» всех статей
-// при каждом деплое сайта.
-const modified = route?.lastUpdated instanceof Date
-  ? route.lastUpdated.toISOString()
-  : undefined;
-
-const siteName = 'PlanPlace · Справка';
-const title = data.title ?? siteName;
+const modified = route?.lastUpdated instanceof Date ? route.lastUpdated.toISOString() : undefined;
+const title = data.title ?? 'PlanPlace · Справка';
 const description = data.description ?? '';
-
-// Издатель и сайт — общие узлы графа.
-const organization = {
-  '@type': 'Organization',
-  '@id': `${homeUrl}#organization`,
-  name: 'PlanPlace',
-  url: homeUrl,
-};
-const website = {
-  '@type': 'WebSite',
-  '@id': `${homeUrl}#website`,
-  url: homeUrl,
-  name: siteName,
+const organizationId = 'https://planplace.online/#organization';
+const productId = 'https://planplace.online/#product';
+const websiteId = homeUrl + '#website';
+const reference = (id: string) => ({ '@id': id });
+const graph: any[] = [
+  { '@type': 'Organization', '@id': organizationId, name: 'PlanPlace', url: 'https://planplace.online/' },
+  { '@type': 'SoftwareApplication', '@id': productId, name: 'PlanPlace', url: 'https://planplace.online/', publisher: reference(organizationId) },
+  { '@type': 'WebSite', '@id': websiteId, name: 'PlanPlace · Справка', url: homeUrl, inLanguage: lang, publisher: reference(organizationId), about: reference(productId) },
+];
+const type = isHome || slug === 'changelog' ? 'CollectionPage' : slug === 'support_form' ? 'ContactPage' : 'TechArticle';
+const common = {
+  '@id': type === 'TechArticle' ? canonical + '#article' : canonical,
+  '@type': type,
+  name: title,
+  url: canonical,
+  description,
   inLanguage: lang,
-  publisher: { '@id': `${homeUrl}#organization` },
+  isPartOf: reference(websiteId),
+  about: reference(productId),
+  publisher: reference(organizationId),
 };
-
-const graph: any[] = [organization, website];
-
-if (isHome) {
-  graph.push({
-    '@type': 'CollectionPage',
-    '@id': canonical,
-    url: canonical,
-    name: title,
-    description,
-    inLanguage: lang,
-    isPartOf: { '@id': `${homeUrl}#website` },
-    about: { '@id': `${homeUrl}#organization` },
-  });
-  // Хлебные крошки и для главной — чтобы Rich Results Test распознавал тип.
-  graph.push({
-    '@type': 'BreadcrumbList',
-    '@id': `${canonical}#breadcrumb`,
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Справочный центр', item: canonical },
-    ],
-  });
-} else {
-  // Раздел, в котором находится статья (для хлебных крошек).
+if (type === 'TechArticle') {
   let section: string | undefined;
   for (const group of sidebar) {
     if (group?.items?.some((it: any) => it.slug === slug)) {
@@ -80,43 +42,25 @@ if (isHome) {
       break;
     }
   }
-
   graph.push({
-    '@type': 'TechArticle',
-    '@id': `${canonical}#article`,
+    ...common,
     headline: title,
-    name: title,
-    description,
-    inLanguage: lang,
-    url: canonical,
     mainEntityOfPage: canonical,
-    datePublished: published,
+    datePublished: '2026-06-01T00:00:00Z',
     ...(modified ? { dateModified: modified } : {}),
-    author: { '@id': `${homeUrl}#organization` },
-    publisher: { '@id': `${homeUrl}#organization` },
-    isPartOf: { '@id': `${homeUrl}#website` },
+    author: reference(organizationId),
     ...(section ? { articleSection: section } : {}),
   });
-
-  // Разделы меню не имеют отдельных страниц, поэтому крошки: Главная → Статья.
-  const crumbs = [
-    { name: 'Справочный центр', item: homeUrl },
-    { name: title, item: canonical },
-  ];
-
-  graph.push({
-    '@type': 'BreadcrumbList',
-    '@id': `${canonical}#breadcrumb`,
-    itemListElement: crumbs.map((c, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      name: c.name,
-      item: c.item,
-    })),
-  });
+} else {
+  graph.push({ ...common, ...(modified ? { dateModified: modified } : {}) });
 }
-
+const crumbs = [{ name: 'Справочный центр', item: homeUrl }];
+if (!isHome) crumbs.push({ name: title, item: canonical });
+graph.push({
+  '@type': 'BreadcrumbList',
+  '@id': canonical + '#breadcrumb',
+  itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.item })),
+});
 const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
 ---
-
-<script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+{entry && slug !== '404' && !/^\/404(?:\.html|\/)?$/.test(path) && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />}
