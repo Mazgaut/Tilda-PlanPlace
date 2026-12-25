@@ -29,6 +29,8 @@ export const sidebar = [
       { label: 'Кромочные ленты', slug: 'kromochnye-lenty' },
       { label: 'Столешницы и плинтусы', slug: 'stoleshnicy-i-plintusy' },
       { label: 'Цоколи', slug: 'cokoli' },
+      { label: 'Расчёт стоимости плитного цоколя', slug: 'raschet-plitnogo-cokolya' },
+      { label: 'Карнизы', slug: 'karnizy' },
       { label: 'Материалы витрин', slug: 'materialy-vitrin' },
     ],
   },
@@ -111,6 +113,7 @@ export const sidebar = [
     label: 'Работа на сцене и экспорт',
     items: [
       { label: 'Интерфейс сцены', slug: 'interfeys-sceny' },
+      { label: 'Графика, освещение и фото проекта', slug: 'grafika-i-foto' },
       { label: 'Офлайн-режим: очередь отправки', slug: 'ochered-otpravki-v-offline-rezhime' },
       { label: 'Горячие клавиши и мышь на сцене', slug: 'goryachie-klavishi-scena' },
       { label: 'Разрезы цоколей на сцене', slug: 'razrezy-cokoley-na-scene' },
